@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Assistant</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 60px 40px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #5a67d8;
+            background: #f0f4ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .upload-area h3 {
+            color: #667eea;
+            margin: 0 0 10px 0;
+            font-size: 1.5rem;
+        }
+
+        .upload-area p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .chat-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .message.ai {
+            background: #667eea;
+            color: white;
+            margin-right: auto;
+        }
+
+        .message.user {
+            background: #e3f2fd;
+            color: #1976d2;
+            margin-left: auto;
+        }
+
+        .message.system {
+            background: #fff3cd;
+            color: #856404;
+            text-align: center;
+            max-width: 100%;
+            font-style: italic;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            resize: none;
+        }
+
+        .timer {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .candidate-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .candidate-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .candidate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .candidate-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .score {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .score-excellent { background: #28a745; }
+        .score-good { background: #17a2b8; }
+        .score-average { background: #ffc107; color: #212529; }
+        .score-poor { background: #dc3545; }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            text-align: center;
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .loading-spinner {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .candidate-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Interview Assistant</h1>
+            <p>Full Stack Developer Interview Platform</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('interviewee')">
+                👤 Take Interview
+            </button>
+            <button class="tab" onclick="showTab('dashboard')">
+                📊 View Results
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- Interviewee Tab -->
+            <div id="interviewee-tab">
+                <div id="upload-section">
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">📄</div>
+                        <h3>Upload Your Resume</h3>
+                        <p>Click here or drag and drop your PDF or Word document</p>
+                    </div>
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx" style="display: none;" onchange="handleFileUpload(event)">
+                </div>
+
+                <div id="candidate-form" class="hidden">
+                    <h2>Confirm Your Information</h2>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="candidateName" class="form-input" placeholder="Enter your full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="candidateEmail" class="form-input" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="candidatePhone" class="form-input" placeholder="Enter your phone number">
+                    </div>
+                    <button class="btn btn-secondary" onclick="showUploadSection()">Back</button>
+                    <button class="btn btn-primary" onclick="startInterview()">Start Interview</button>
+                </div>
+
+                <div id="interview-section" class="hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    
+                    <div id="timer" class="timer hidden">
+                        ⏰ <span id="timeLeft">60</span>s remaining
+                    </div>
+
+                    <div class="chat-container">
+                        <div class="messages" id="messages"></div>
+                        <div class="input-area">
+                            <textarea id="answerInput" class="chat-input" placeholder="Type your answer here..." rows="3"></textarea>
+                            <button class="btn btn-primary" onclick="submitAnswer()">Submit</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="results-section" class="hidden">
+                    <div style="text-align: center;">
+                        <h2>🎉 Interview Complete!</h2>
+                        <div id="finalScore" class="score score-good" style="font-size: 2rem; margin: 20px 0;">85/100</div>
+                        <p id="finalSummary" style="color: #6c757d; margin-bottom: 30px;">
+                            Great job! You demonstrated strong technical knowledge.
+                        </p>
+                        <button class="btn btn-primary" onclick="resetInterview()">Take Another Interview</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard-tab" class="hidden">
+                <h2>Interview Results Dashboard</h2>
+                <input type="text" class="search-bar" placeholder="Search candidates..." onkeyup="filterCandidates(this.value)">
+                <div id="candidatesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for candidate details -->
+    <div id="candidateModal" class="modal hidden" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h2 class="modal-title" id="modalCandidateName">Candidate Details</h2>
+            <div id="modalCandidateDetails"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTab = 'interviewee';
+        let currentCandidate = null;
+        let currentQuestion = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let questions = [];
+        let answers = [];
+        let interviewActive = false;
+
+        // Sample questions for different difficulty levels
+        const questionBank = {
+            easy: [
+                "What is the difference between let, const, and var in JavaScript?",
+                "Explain what React components are and how they work.",
+                "What is the purpose of package.json in a Node.js project?",
+                "What is the difference between == and === in JavaScript?"
+            ],
+            medium: [
+                "Explain the concept of React hooks and give examples of useState and useEffect.",
+                "What is middleware in Express.js and how do you use it?",
+                "How does JavaScript's event loop work?",
+                "What are the differences between SQL and NoSQL databases?"
+            ],
+            hard: [
+                "How would you optimize a React application for better performance?",
+                "Design a scalable architecture for a real-time chat application.",
+                "Explain how you would implement server-side rendering with React.",
+                "How would you handle database transactions in a microservices architecture?"
+            ]
+        };
+
+        // Initialize the application
+        function init() {
+            loadCandidates();
+            showTab('interviewee');
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Show/hide tab content
+            document.getElementById('interviewee-tab').classList.toggle('hidden', tabName !== 'interviewee');
+            document.getElementById('dashboard-tab').classList.toggle('hidden', tabName !== 'dashboard');
+            
+            currentTab = tabName;
+            
+            if (tabName === 'dashboard') {
+                displayCandidates();
+            }
+        }
+
+        // File upload handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Show loading
+            const uploadArea = document.querySelector('.upload-area');
+            uploadArea.innerHTML = '<div class="loading"><div class="loading-spinner">⏳</div><p>Processing your resume...</p></div>';
+
+            // Simulate file processing
+            setTimeout(() => {
+                // Extract mock candidate info (in real app, this would use PDF/DOCX parsing)
+                const mockInfo = extractMockCandidateInfo(file.name);
+                
+                // Populate form
+                document.getElementById('candidateName').value = mockInfo.name;
+                document.getElementById('candidateEmail').value = mockInfo.email;
+                document.getElementById('candidatePhone').value = mockInfo.phone;
+                
+                // Show candidate form
+                showCandidateForm();
+            }, 2000);
+        }
+
+        function extractMockCandidateInfo(filename) {
+            // Mock extraction - in real app, this would parse the actual file
+            const names = ['John Doe', 'Jane Smith', 'Alex Johnson', 'Sarah Wilson', 'Mike Brown'];
+            const domains = ['gmail.com', 'yahoo.com', 'outlook.com', 'company.com'];
+            
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            const email = randomName.toLowerCase().replace(' ', '.') + '@' + domains[Math.floor(Math.random() * domains.length)];
+            const phone = '+1-555-' + Math.floor(Math.random() * 9000 + 1000);
+            
+            return { name: randomName, email: email, phone: phone };
+        }
+
+        function showUploadSection() {
+            document.getElementById('upload-section').classList.remove('hidden');
+            document.getElementById('candidate-form').classList.add('hidden');
+            
+            // Reset upload area
+            document.querySelector('.upload-area').innerHTML = `
+                <div class="upload-icon">📄</div>
+                <h3>Upload Your Resume</h3>
+                <p>Click here or drag and drop your PDF or Word document</p>
+            `;
+        }
+
+        function showCandidateForm() {
+            document.getElementById('upload-section').classList.add('hidden');
+            document.getElementById('candidate-form').classList.remove('hidden');
+        }
+
+        // Interview management
+        function startInterview() {
+            // Validate form
+            const name = document.getElementById('candidateName').value.trim();
+            const email = document.getElementById('candidateEmail').value.trim();
+            const phone = document.getElementById('candidatePhone').value.trim();
+            
+            if (!name || !email || !phone) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Create candidate object
+            currentCandidate = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                phone: phone,
+                startTime: new Date(),
+                answers: []
+            };
+
+            // Generate interview questions
+            generateQuestions();
+            
+            // Show interview section
+            document.getElementById('candidate-form').classList.add('hidden');
+            document.getElementById('interview-section').classList.remove('hidden');
+            
+            // Start first question
+            currentQuestion = 0;
+            interviewActive = true;
+            askQuestion();
+        }
+
+        function generateQuestions() {
+            questions = [];
+            
+            // Add 2 easy, 2 medium, 2 hard questions
+            const difficulties = ['easy', 'easy', 'medium', 'medium', 'hard', 'hard'];
+            
+            difficulties.forEach(difficulty => {
+                const questionPool = questionBank[difficulty];
+                const randomQuestion = questionPool[Math.floor(Math.random() * questionPool.length)];
+                questions.push({
+                    text: randomQuestion,
+                    difficulty: difficulty,
+                    timeLimit: difficulty === 'easy' ? 30 : difficulty === 'medium' ? 60 : 90
+                });
+            });
+        }
+
+        function askQuestion() {
+            if (currentQuestion >= questions.length) {
+                completeInterview();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            const progress = ((currentQuestion) / questions.length) * 100;
+            
+            // Update progress bar
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // Add question to chat
+            addMessage('ai', `Question ${currentQuestion + 1}/6 (${question.difficulty.toUpperCase()}): ${question.text}`);
+            
+            // Start timer
+            timeLeft = question.timeLimit;
+            document.getElementById('timer').classList.remove('hidden');
+            updateTimer();
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    submitAnswer(true); // Auto-submit when time runs out
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            document.getElementById('timeLeft').textContent = timeLeft;
+        }
+
+        function submitAnswer(autoSubmit = false) {
+            if (!interviewActive) return;
+            
+            const answerText = document.getElementById('answerInput').value.trim();
+            const finalAnswer = autoSubmit && !answerText ? "No answer provided (time expired)" : answerText;
+            
+            if (!finalAnswer && !autoSubmit) {
+                alert('Please provide an answer');
+                return;
+            }
+
+            // Clear timer
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            document.getElementById('timer').classList.add('hidden');
+
+            // Record answer
+            const question = questions[currentQuestion];
+            const answer = {
+                questionIndex: currentQuestion,
+                question: question.text,
+                difficulty: question.difficulty,
+                answer: finalAnswer,
+                timeSpent: question.timeLimit - timeLeft,
+                timestamp: new Date()
+            };
+            
+            answers.push(answer);
+            currentCandidate.answers.push(answer);
+
+            // Add answer to chat
+            addMessage('user', finalAnswer);
+            
+            // Clear input
+            document.getElementById('answerInput').value = '';
+            
+            // Move to next question
+            currentQuestion++;
+            
+            setTimeout(() => {
+                askQuestion();
+            }, 1000);
+        }
+
+        function addMessage(type, text) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function completeInterview() {
+            interviewActive = false;
+            
+            // Calculate score (mock scoring)
+            const totalQuestions = questions.length;
+            const baseScore = 60; // Base score
+            const bonusPerQuestion = Math.floor(Math.random() * 7) + 3; // 3-10 points per question
+            const finalScore = Math.min(100, baseScore + (totalQuestions * bonusPerQuestion));
+            
+            currentCandidate.score = finalScore;
+            currentCandidate.endTime = new Date();
+            currentCandidate.summary = generateSummary(finalScore);
+            
+            // Save candidate
+            saveCandidateData(currentCandidate);
+            
+            // Show results
+            document.getElementById('interview-section').classList.add('hidden');
+            document.getElementById('results-section').classList.remove('hidden');
+            
+            // Update results display
+            const scoreElement = document.getElementById('finalScore');
+            scoreElement.textContent = finalScore + '/100';
+            scoreElement.className = 'score ' + getScoreClass(finalScore);
+            document.getElementById('finalSummary').textContent = currentCandidate.summary;
+            
+            // Update progress to 100%
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function generateSummary(score) {
+            if (score >= 90) return "Outstanding performance! Excellent technical knowledge and communication skills.";
+            if (score >= 80) return "Great job! Strong technical foundation with good problem-solving abilities.";
+            if (score >= 70) return "Good performance! Solid understanding with room for improvement in some areas.";
+            if (score >= 60) return "Fair performance. Basic knowledge demonstrated, but needs more practice.";
+            return "Needs improvement. Consider studying fundamental concepts before reapplying.";
+        }
+
+        function getScoreClass(score) {
+            if (score >= 80) return 'score-excellent';
+            if (score >= 60) return 'score-good';
+            if (score >= 40) return 'score-average';
+            return 'score-poor';
+        }
+
+        function resetInterview() {
+            // Reset all variables
+            currentCandidate = null;
+            currentQuestion = 0;
+            questions = [];
+            answers = [];
+            interviewActive = false;
+            
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            
+            // Reset UI
+            document.getElementById('results-section').classList.add('hidden');
+            document.getElementById('interview-section').classList.add('hidden');
+            document.getElementById('candidate-form').classList.add('hidden');
+            document.getElementById('upload-section').classList.remove('hidden');
+            
+            // Clear messages
+            document.getElementById('messages').innerHTML = '';
+            
+            // Reset progress
+            document.getElementById('progressBar').style.width = '0%';
+            
+            // Reset file input
+            document.getElementById('fileInput').value = '';
+            
+            showUploadSection();
+        }
+
+        // Candidate data management
+        function saveCandidateData(candidate) {
+            let candidates = JSON.parse(localStorage.getItem('interviewCandidates') || '[]');
+            candidates.push(candidate);
+            localStorage.setItem('interviewCandidates', JSON.stringify(candidates));
+        }
+
+        function loadCandidates() {
+            return JSON.parse(localStorage.getItem('interviewCandidates') || '[]');
+        }
+
+        function displayCandidates() {
+            const candidates = loadCandidates();
+            const candidatesList = document.getElementById('candidatesList');
+            
+            if (candidates.length === 0) {
+                candidatesList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #6c757d;">
+                        <h3>No interviews completed yet</h3>
+                        <p>Completed interviews will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            candidatesList.innerHTML = candidates.map(candidate => `
+                <div class="candidate-card" onclick="showCandidateDetails(${candidate.id})">
+                    <div class="candidate-header">
+                        <div>
+                            <div class="candidate-name">${candidate.name}</div>
+                            <div style="color: #6c757d; font-size: 0.9rem;">
+                                ${candidate.email} • ${candidate.phone}
+                            </div>
+                            <div style="color: #6c757d; font-size: 0.8rem; margin-top: 4px;">
+                                Completed: ${new Date(candidate.endTime).toLocaleDateString()}
+                            </div>
+                        </div>
+                        <div class="score ${getScoreClass(candidate.score)}">${candidate.score}</div>
+                    </div>
+                    <p style="color: #6c757d; font-size: 0.9rem; margin: 8px 0 0 0;">
+                        ${candidate.summary}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function filterCandidates(searchTerm) {
+            const candidates = loadCandidates();
+            const filtered = candidates.filter(candidate => 
+                candidate.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                candidate.email.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            const candidatesList = document.getElementById('candidatesList');
+            candidatesList.innerHTML = filtered.map(candidate => `
+                <div class="candidate-card" onclick="showCandidateDetails(${candidate.id})">
+                    <div class="candidate-header">
+                        <div>
+                            <div class="candidate-name">${candidate.name}</div>
+                            <div style="color: #6c757d; font-size: 0.9rem;">
+                                ${candidate.email} • ${candidate.phone}
+                            </div>
+                            <div style="color: #6c757d; font-size: 0.8rem; margin-top: 4px;">
+                                Completed: ${new Date(candidate.endTime).toLocaleDateString()}
+                            </div>
+                        </div>
+                        <div class="score ${getScoreClass(candidate.score)}">${candidate.score}</div>
+                    </div>
+                    <p style="color: #6c757d; font-size: 0.9rem; margin: 8px 0 0 0;">
+                        ${candidate.summary}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function showCandidateDetails(candidateId) {
+            const candidates = loadCandidates();
+            const candidate = candidates.find(c => c.id === candidateId);
+            
+            if (!candidate) return;
+            
+            document.getElementById('modalCandidateName').textContent = candidate.name;
+            document.getElementById('modalCandidateDetails').innerHTML = `
+                <div style="margin-bottom: 20px; padding: 16px; background: #f8f9fa; border-radius: 8px;">
+                    <strong>Contact:</strong> ${candidate.email} • ${candidate.phone}<br/>
+                    <strong>Score:</strong> <span class="score ${getScoreClass(candidate.score)}">${candidate.score}/100</span><br/>
+                    <strong>Duration:</strong> ${Math.round((new Date(candidate.endTime) - new Date(candidate.startTime)) / 60000)} minutes<br/>
+                    <strong>Summary:</strong> ${candidate.summary}
+                </div>
+                
+                <h3>Interview Responses</h3>
+                ${candidate.answers.map((qa, index) => `
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+                        <div style="font-weight: 600; color: #495057; margin-bottom: 8px;">
+                            Q${index + 1}: ${qa.question}
+                        </div>
+                        <div style="color: #6c757d; margin-bottom: 8px;">
+                            <strong>Answer:</strong> ${qa.answer}
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #868e96;">
+                            <span>Difficulty: ${qa.difficulty.toUpperCase()}</span>
+                            <span>Time spent: ${qa.timeSpent}s</span>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+            
+            document.getElementById('candidateModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('candidateModal').classList.add('hidden');
+        }
+
+        // Handle Enter key in answer input
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('answerInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    submitAnswer();
+                }
+            });
+        });
+
+        // Initialize app when page loads
+        window.onload = init;
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987cc28ee260860e',t:'MTc1OTMzMDA5Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
